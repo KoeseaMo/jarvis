@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jarvis</title>
+<meta name="description" content="Jarvis – Sprachassistent mit Claude">
+<meta name="theme-color" content="#0b0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jarvis">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.anthropic.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0b0f17; --flaeche: #141a26; --rand: #263042; --text: #e8edf5; --leise: #8b97ab;
+    --akzent: #4cc3ff; --akzent2: #1f7fd6; --rot: #ff6b6b; --gruen: #45d483;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; min-height: 100dvh;
+    padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left)); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+  header h1 { font-size: 22px; margin: 0; letter-spacing: .04em; }
+  .knopf { min-height: 44px; min-width: 44px; border-radius: 12px; border: 1px solid var(--rand);
+    background: var(--flaeche); color: var(--text); font: inherit; padding: 0 14px; cursor: pointer; }
+  .knopf.haupt { background: var(--akzent2); border-color: var(--akzent2); font-weight: 600; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 12px 0 24px; }
+  #orb { width: min(46vw, 260px); aspect-ratio: 1; border-radius: 50%; border: none; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #8fdcff, var(--akzent2) 55%, #0d2c52 100%);
+    box-shadow: 0 0 40px rgba(76,195,255,.25); transition: transform .2s, box-shadow .2s; }
+  #orb[data-zustand="hoert"] { animation: puls 1.4s ease-in-out infinite; box-shadow: 0 0 70px rgba(76,195,255,.6); }
+  #orb[data-zustand="denkt"] { animation: dreh 1.2s linear infinite;
+    background: conic-gradient(from 0deg, var(--akzent), #0d2c52, var(--akzent)); }
+  #orb[data-zustand="spricht"] { animation: puls .7s ease-in-out infinite; box-shadow: 0 0 70px rgba(69,212,131,.6);
+    background: radial-gradient(circle at 35% 30%, #b8ffd6, #2aa565 55%, #0b3a22 100%); }
+  @keyframes puls { 50% { transform: scale(1.06); } }
+  @keyframes dreh { to { transform: rotate(360deg); } }
+  #status { font-size: 20px; font-weight: 600; text-align: center; min-height: 1.5em; }
+  #hinweis { color: var(--leise); text-align: center; max-width: 520px; margin: -10px 0 0; }
+  .karte { width: 100%; max-width: 620px; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 16px; padding: 14px 16px; }
+  .karte .wer { color: var(--leise); font-size: 14px; margin-bottom: 2px; }
+  #links { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 620px; }
+  #links a { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px;
+    background: var(--akzent2); color: #fff; text-decoration: none; font-weight: 600; padding: 0 16px; text-align: center; }
+  .schalter { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; user-select: none; }
+  .schalter input { width: 52px; height: 30px; appearance: none; -webkit-appearance: none; background: var(--rand);
+    border-radius: 15px; position: relative; cursor: pointer; transition: background .2s; margin: 0; }
+  .schalter input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .schalter input:checked { background: var(--gruen); }
+  .schalter input:checked::after { left: 25px; }
+  .fehler { color: var(--rot); }
+  footer { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 8px 0 14px; }
+  footer a { color: var(--akzent); min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; }
+  dialog { background: var(--flaeche); color: var(--text); border: 1px solid var(--rand); border-radius: 18px; width: min(92vw, 480px); padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h2 { margin-top: 0; font-size: 20px; }
+  dialog input[type=password], dialog input[type=text] { width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid var(--rand);
+    background: var(--bg); color: var(--text); font: inherit; padding: 0 12px; }
+  dialog .reihe { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+  dialog p { color: var(--leise); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>JARVIS</h1>
+    <button class="knopf" id="einstellungenKnopf" aria-label="Einstellungen">⚙︎</button>
+  </header>
+
+  <main>
+    <button id="orb" aria-label="Sprechen" data-zustand="ruhe"></button>
+    <div id="status">Antippen und sprechen</div>
+    <p id="hinweis"></p>
+    <label class="schalter"><input type="checkbox" id="dauerhaft"> Auf „Jarvis“ hören</label>
+    <div class="karte" id="frageKarte" hidden><div class="wer">Du</div><div id="frageText"></div></div>
+    <div class="karte" id="antwortKarte" hidden><div class="wer">Jarvis</div><div id="antwortText"></div></div>
+    <div id="links"></div>
+  </main>
+
+  <footer>
+    <a href="siri.html">Siri-Kurzbefehl einrichten</a>
+  </footer>
+
+  <dialog id="einstellungen">
+    <h2>Einstellungen</h2>
+    <p>Jarvis braucht einmalig deinen Claude-API-Schlüssel. Er wird nur auf diesem Gerät gespeichert.</p>
+    <input type="password" id="schluessel" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
+    <p id="schluesselStand"></p>
+    <div class="reihe">
+      <button class="knopf" id="schluesselLoeschen">Schlüssel löschen</button>
+      <button class="knopf" id="einstellungenZu">Schließen</button>
+      <button class="knopf haupt" id="schluesselSpeichern">Speichern</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

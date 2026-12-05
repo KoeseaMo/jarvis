@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Siri-Kurzbefehl</title>
+<meta name="theme-color" content="#0b0f17">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root { --bg:#0b0f17; --flaeche:#141a26; --rand:#263042; --text:#e8edf5; --leise:#8b97ab; --akzent:#4cc3ff; --akzent2:#1f7fd6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left)); }
+  .inhalt { max-width: 720px; margin: 0 auto; }
+  a { color: var(--akzent); }
+  .zurueck { display: inline-flex; align-items: center; min-height: 44px; }
+  h1 { font-size: 26px; margin: 6px 0 4px; }
+  .leise { color: var(--leise); }
+  ol { padding-left: 0; list-style: none; counter-reset: s; }
+  ol > li { counter-increment: s; background: var(--flaeche); border: 1px solid var(--rand); border-radius: 16px; padding: 14px 16px 14px 56px; margin: 12px 0; position: relative; }
+  ol > li::before { content: counter(s); position: absolute; left: 14px; top: 14px; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--akzent2); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+  b.aktion { color: #fff; }
+  code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+  code { background: var(--bg); border: 1px solid var(--rand); border-radius: 6px; padding: 1px 5px; word-break: break-all; }
+  pre { background: var(--bg); border: 1px solid var(--rand); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; word-break: break-all; margin: 8px 0; }
+  .kopieren { min-height: 44px; border-radius: 12px; border: 1px solid var(--akzent2); background: var(--akzent2); color: #fff; font: inherit; font-weight: 600; padding: 0 16px; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+  td { border-top: 1px solid var(--rand); padding: 6px 4px; vertical-align: top; }
+  td:first-child { color: var(--leise); width: 40%; }
+  .kasten { background: #1d2534; border-left: 4px solid var(--akzent); border-radius: 10px; padding: 12px 14px; margin: 16px 0; }
+</style>
+</head>
+<body>
+<div class="inhalt">
+  <a class="zurueck" href="./">‹ Zurück zu Jarvis</a>
+  <h1>Siri-Kurzbefehl „Jarvis“</h1>
+  <p class="leise">Danach reicht <b>„Hey Siri, Jarvis“</b> – auch bei gesperrtem iPad. Siri fragt nach deiner Frage, schickt sie an Claude und liest die Antwort vor. Einmalig etwa 5 Minuten Einrichtung. Apple erlaubt keinen fertigen Download eigener Kurzbefehle, deshalb von Hand.</p>
+
+  <div class="kasten">Öffne die App <b>Kurzbefehle</b> → oben rechts <b>+</b> → oben auf den Namen tippen → <b>Umbenennen</b> → <code>Jarvis</code>. Dann diese Aktionen der Reihe nach über die Suchleiste unten hinzufügen:</div>
+
+  <ol>
+    <li><b class="aktion">Nach Eingabe fragen</b><br>
+      Frage: <code>Ja?</code> · Eingabetyp: <b>Text</b>.<br>
+      <span class="leise">Über Siri gestartet, fragt Siri laut „Ja?“ und du antwortest einfach.</span></li>
+
+    <li><b class="aktion">Text ersetzen</b><br>
+      Suche <code>"</code> ersetzen durch <code>'</code> – in <b>Angegebene Eingabe</b>.<br>
+      <span class="leise">Verhindert, dass ein Anführungszeichen in deiner Frage die Anfrage kaputt macht.</span></li>
+
+    <li><b class="aktion">Text</b><br>
+      Diesen Text einfügen. Danach die Stelle <code>FRAGE</code> löschen und dort über die Leiste über der Tastatur die Variable <b>Ersetzter Text</b> einsetzen.
+      <pre id="json">{"model":"claude-opus-5-5","max_tokens":2000,"output_config":{"effort":"low"},"system":"Du bist Jarvis, ein Sprachassistent. Antworte auf Deutsch in höchstens drei kurzen Sätzen, ohne Markdown, die Antwort wird vorgelesen.","messages":[{"role":"user","content":"FRAGE"}]}</pre>
+      <button class="kopieren" data-ziel="json">Text kopieren</button></li>
+
+    <li><b class="aktion">Inhalt von URL abrufen</b><br>
+      URL: <code>https://api.anthropic.com/v1/messages</code><br>
+      Auf <b>Mehr anzeigen</b> tippen und einstellen:
+      <table>
+        <tr><td>Methode</td><td><b>POST</b></td></tr>
+        <tr><td>Header 1</td><td><code>x-api-key</code> = dein Claude-API-Schlüssel</td></tr>
+        <tr><td>Header 2</td><td><code>anthropic-version</code> = <code>2023-06-01</code></td></tr>
+        <tr><td>Header 3</td><td><code>content-type</code> = <code>application/json</code></td></tr>
+        <tr><td>Haupttext anfordern</td><td><b>Datei</b> → Variable <b>Text</b> (aus Schritt 3)</td></tr>
+      </table></li>
+
+    <li><b class="aktion">Wörterbuchwert abrufen</b><br>
+      <b>Wert</b> für Schlüssel <code>content</code> in <b>Inhalt der URL</b>.</li>
+
+    <li><b class="aktion">Objekt aus Liste abrufen</b><br>
+      <b>Letztes Objekt</b> aus <b>Wörterbuchwert</b>.</li>
+
+    <li><b class="aktion">Wörterbuchwert abrufen</b><br>
+      <b>Wert</b> für Schlüssel <code>text</code> in <b>Objekt aus Liste</b>.</li>
+
+    <li><b class="aktion">Text sprechen</b><br>
+      Eingabe: <b>Wörterbuchwert</b>. Über den Pfeil Sprache <b>Deutsch</b> und eine Stimme wählen.</li>
+  </ol>
+
+  <div class="kasten">
+    <b>Testen:</b> „Hey Siri, Jarvis“ → Siri sagt „Ja?“ → z. B. „Wie viele Tage hat der Februar 2027?“<br><br>
+    <b>Klappt etwas nicht?</b> Vorübergehend nach Schritt 4 die Aktion <b>Ergebnis anzeigen</b> einfügen – dann siehst du die Fehlermeldung von Claude (z. B. falscher Schlüssel).<br><br>
+    <b>Sicherheit:</b> Der Schlüssel steht im Kurzbefehl. Kurzbefehl deshalb nicht teilen.
+  </div>
+
+  <p><a class="zurueck" href="./">‹ Zurück zu Jarvis</a></p>
+</div>
+<script src="siri.js"></script>
+</body>
+</html>
