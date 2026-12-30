@@ -1,5 +1,5 @@
 // Netz zuerst, Zwischenspeicher nur als Rückfall – so kommen Updates sofort an.
-const CACHE = "jarvis-v1";
+const CACHE = "jarvis-v2";
 const DATEIEN = ["./", "index.html", "app.js", "siri.html", "siri.js","manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

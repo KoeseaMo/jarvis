@@ -87,12 +87,14 @@
   </footer>
 
   <dialog id="einstellungen">
-    <h2>Einstellungen</h2>
-    <p>Jarvis braucht einmalig deinen Claude-API-Schlüssel. Er wird nur auf diesem Gerät gespeichert.</p>
+    <h2 id="dialogTitel">Einstellungen</h2>
+    <p id="dialogText"></p>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" aria-label="PIN" style="margin-bottom:10px">
     <input type="password" id="schluessel" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
     <p id="schluesselStand"></p>
     <div class="reihe">
       <button class="knopf" id="schluesselLoeschen">Schlüssel löschen</button>
+      <button class="knopf" id="jetztSperren">Jetzt sperren</button>
       <button class="knopf" id="einstellungenZu">Schließen</button>
       <button class="knopf haupt" id="schluesselSpeichern">Speichern</button>
     </div>
